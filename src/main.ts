@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
+import session from 'express-session';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -21,6 +22,15 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+    }),
+  );
+
+  // Session middleware (required for OAuth 1.0a / passport-trello)
+  app.use(
+    session({
+      secret: configService.get<string>('app.sessionSecret') ?? 'change-me',
+      resave: false,
+      saveUninitialized: false,
     }),
   );
 

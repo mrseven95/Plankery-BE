@@ -7,6 +7,8 @@ import { AuthResponseDto } from '../dtos/auth-response.dto';
 import { LocalAuthGuard } from '../guards/local-auth.guard';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../interfaces/request.interface';
+import { TrelloAuthGuard } from '../guards/trello-auth.guard';
+import { TrelloAuthPayload } from '../strategies/trello.strategy';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -49,5 +51,25 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   getProfile(@Request() req: AuthenticatedRequest) {
     return req.user;
+  }
+
+  @UseGuards(TrelloAuthGuard)
+  @Get('trello')
+  @ApiOperation({ summary: 'Start Trello login' })
+  @ApiResponse({ status: 302, description: 'Redirect to Trello login' })
+  trelloLogin() {
+    return;
+  }
+
+  @UseGuards(TrelloAuthGuard)
+  @Get('trello/callback')
+  @ApiOperation({ summary: 'Callback from Trello login' })
+  @ApiResponse({
+    status: 200,
+    description: 'Trello login successful',
+    type: AuthResponseDto,
+  })
+  async trelloCallback(@Request() req: { user: TrelloAuthPayload }): Promise<AuthResponseDto> {
+    return this.authService.loginWithTrello(req.user);
   }
 }

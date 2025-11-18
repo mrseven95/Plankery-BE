@@ -12,6 +12,11 @@ export interface UpdateUserDto {
   lastName?: string;
   email?: string;
   isActive?: boolean;
+  trelloId?: string;
+  trelloUsername?: string;
+  trelloFullName?: string;
+  trelloAvatarUrl?: string;
+  trelloAccessToken?: string;
 }
 
 export interface ChangePasswordDto {
@@ -65,6 +70,16 @@ export class UserService {
     return this.cacheService.getOrSet(
       cacheKey,
       () => this.userModel.findById(id).exec(),
+      300, // 5 minutes cache
+    );
+  }
+
+  async findByTrelloId(trelloId: string): Promise<UserDocument | null> {
+    const cacheKey = `user:trelloId:${trelloId}`;
+
+    return this.cacheService.getOrSet(
+      cacheKey,
+      () => this.userModel.findOne({ trelloId }).exec(),
       300, // 5 minutes cache
     );
   }

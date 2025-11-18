@@ -34,6 +34,7 @@ export default tseslint.config(
         'error',
         {
           printWidth: 120,
+          endOfLine: 'auto',
         },
       ],
     },

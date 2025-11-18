@@ -8,6 +8,11 @@ export interface IUser {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+  trelloId?: string;
+  trelloUsername?: string;
+  trelloFullName?: string;
+  trelloAvatarUrl?: string;
+  trelloAccessToken?: string;
 }
 
 export interface IUserWithoutPassword {
@@ -19,4 +24,9 @@ export interface IUserWithoutPassword {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+  trelloId?: string;
+  trelloUsername?: string;
+  trelloFullName?: string;
+  trelloAvatarUrl?: string;
+  trelloAccessToken?: string;
 }

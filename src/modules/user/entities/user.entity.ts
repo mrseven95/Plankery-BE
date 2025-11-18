@@ -19,6 +19,21 @@ export class User {
 
   @Prop({ default: true })
   isActive: boolean;
+
+  @Prop({ required: false, unique: true })
+  trelloId: string;
+
+  @Prop({ required: false })
+  trelloUsername: string;
+
+  @Prop({ required: false })
+  trelloFullName: string;
+
+  @Prop({ required: false })
+  trelloAvatarUrl: string;
+
+  @Prop({ required: false })
+  trelloAccessToken: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
