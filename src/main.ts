@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
+import cookieParser from 'cookie-parser';
 import session from 'express-session';
 import { AppModule } from './app.module';
 
@@ -14,6 +15,7 @@ async function bootstrap() {
     origin: configService.get<string>('app.corsOrigin'),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
   });
 
   // Global validation pipe
@@ -26,6 +28,8 @@ async function bootstrap() {
   );
 
   // Session middleware (required for OAuth 1.0a / passport-trello)
+  app.use(cookieParser());
+
   app.use(
     session({
       secret: configService.get<string>('app.sessionSecret') ?? 'change-me',

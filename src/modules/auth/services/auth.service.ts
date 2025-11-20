@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../../user/services/user.service';
 import { LoginDto } from '../dtos/login.dto';
@@ -16,18 +17,39 @@ export interface JwtPayload {
 
 @Injectable()
 export class AuthService {
+  private readonly accessTokenExpiresIn: string;
+  private readonly refreshTokenExpiresIn: string;
+  private readonly refreshSecret: string;
+
   constructor(
     private userService: UserService,
     private jwtService: JwtService,
-  ) {}
+    private configService: ConfigService,
+  ) {
+    this.accessTokenExpiresIn = this.configService.get<string>('jwt.expiresIn') ?? '15m';
+    this.refreshTokenExpiresIn = this.configService.get<string>('jwt.refreshExpiresIn') ?? '7d';
+    this.refreshSecret =
+      this.configService.get<string>('jwt.refreshSecret') ??
+      this.configService.get<string>('jwt.secret') ??
+      'your-super-secret-jwt-key-here';
+  }
 
-  async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
-    const user = await this.userService.create(registerDto);
+  private buildAuthResult(user: IUserWithoutPassword): AuthResponseDto & { refreshToken: string } {
     const userId = getUserId(user);
     const payload: JwtPayload = { email: user.email, sub: userId };
 
+    const accessToken = this.jwtService.sign(payload, {
+      expiresIn: this.accessTokenExpiresIn,
+    });
+
+    const refreshToken = this.jwtService.sign(payload, {
+      secret: this.refreshSecret,
+      expiresIn: this.refreshTokenExpiresIn,
+    });
+
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: accessToken,
+      refreshToken,
       user: {
         id: userId,
         email: user.email,
@@ -37,24 +59,18 @@ export class AuthService {
     };
   }
 
+  async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
+    const user = await this.userService.create(registerDto);
+    return this.buildAuthResult(user as unknown as IUserWithoutPassword);
+  }
+
   async login(loginDto: LoginDto): Promise<AuthResponseDto> {
     const user = await this.validateUser(loginDto.email, loginDto.password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const userId = user._id?.toString() || user.id || '';
-    const payload: JwtPayload = { email: user.email, sub: userId };
-
-    return {
-      access_token: this.jwtService.sign(payload),
-      user: {
-        id: userId,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      },
-    };
+    return this.buildAuthResult(user as unknown as IUserWithoutPassword);
   }
 
   async validateUser(email: string, password: string): Promise<IUserWithoutPassword | null> {
@@ -129,17 +145,31 @@ export class AuthService {
       await user.save();
     }
 
-    const userId = getUserId(user);
-    const payload: JwtPayload = { email: user.email, sub: userId };
+    return this.buildAuthResult(user as unknown as IUserWithoutPassword);
+  }
 
-    return {
-      access_token: this.jwtService.sign(payload),
-      user: {
-        id: userId,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      },
-    };
+  async issueTokenPairForUser(userId: string): Promise<AuthResponseDto & { refreshToken: string }> {
+    const user = await this.userService.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+    return this.buildAuthResult(user as unknown as IUserWithoutPassword);
+  }
+
+  async refreshTokens(refreshToken: string): Promise<AuthResponseDto & { refreshToken: string }> {
+    try {
+      const payload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken, {
+        secret: this.refreshSecret,
+      });
+
+      const user = await this.userService.findById(payload.sub);
+      if (!user) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      return this.buildAuthResult(user as unknown as IUserWithoutPassword);
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
   }
 }
