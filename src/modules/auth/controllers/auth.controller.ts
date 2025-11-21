@@ -10,11 +10,12 @@ import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../interfaces/request.interface';
 import { TrelloAuthGuard } from '../guards/trello-auth.guard';
 import { TrelloAuthPayload } from '../strategies/trello.strategy';
+import { ConfigService } from '@nestjs/config';
 
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService, private configService: ConfigService) {}  
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new user' })
@@ -86,13 +87,14 @@ export class AuthController {
   async trelloCallback(
     @Request() req: { user: TrelloAuthPayload },
     @Res({ passthrough: true }) res: ExpressResponse,
-  ): Promise<AuthResponseDto> {
+  ) {
     const { access_token, user } = await this.authService.loginWithTrello(req.user);
     const { refreshToken } = await this.authService.issueTokenPairForUser(user.id);
 
     this.setAuthCookies(res, access_token, refreshToken);
 
-    return { access_token, user };
+    const clientAppUrl = this.configService.get<string>('app.clientAppUrl');
+    return res.redirect(clientAppUrl!);
   }
 
   @Post('refresh')
