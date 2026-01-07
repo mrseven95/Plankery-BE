@@ -66,7 +66,6 @@ export class TrelloStrategy extends PassportStrategy(TrelloStrategyBase, 'trello
     done: (err: Error | null, user?: TrelloAuthPayload) => void,
   ): void {
     try {
-      console.log('trello profile', profile);
       const currentUser: unknown = (req as unknown as { user?: { _id?: string; id?: string } }).user;
       let currentUserId: string | undefined;
       if (currentUser && typeof currentUser === 'object') {

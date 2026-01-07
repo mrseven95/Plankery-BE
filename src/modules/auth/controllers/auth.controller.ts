@@ -15,7 +15,10 @@ import { ConfigService } from '@nestjs/config';
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService, private configService: ConfigService) {}  
+  constructor(
+    private authService: AuthService,
+    private configService: ConfigService,
+  ) {}
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new user' })
@@ -84,10 +87,7 @@ export class AuthController {
     description: 'Trello login successful',
     type: AuthResponseDto,
   })
-  async trelloCallback(
-    @Request() req: { user: TrelloAuthPayload },
-    @Res({ passthrough: true }) res: ExpressResponse,
-  ) {
+  async trelloCallback(@Request() req: { user: TrelloAuthPayload }, @Res({ passthrough: true }) res: ExpressResponse) {
     const { access_token, user } = await this.authService.loginWithTrello(req.user);
     const { refreshToken } = await this.authService.issueTokenPairForUser(user.id);
 

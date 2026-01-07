@@ -7,6 +7,12 @@ import { configuration } from './configs';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
 import { GlobalCacheModule } from './common/cache/cache.module';
+import { GanttModule } from './modules/gantt/gantt.module';
+import { OnboardingModule } from './modules/onboarding/onboarding.module';
+import { TrelloModule } from './modules/trello/trello.module';
+import { ListModule } from './modules/list/list.module';
+import { CardModule } from './modules/card/card.module';
+import { ScheduleModule } from './modules/schedule/schedule.module';
 
 @Module({
   imports: [
@@ -23,6 +29,12 @@ import { GlobalCacheModule } from './common/cache/cache.module';
     GlobalCacheModule,
     AuthModule,
     UserModule,
+    GanttModule,
+    OnboardingModule,
+    TrelloModule,
+    ListModule,
+    CardModule,
+    ScheduleModule,
   ],
   controllers: [AppController],
   providers: [AppService],

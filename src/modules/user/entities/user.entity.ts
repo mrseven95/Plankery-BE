@@ -34,6 +34,9 @@ export class User {
 
   @Prop({ required: false })
   trelloAccessToken: string;
+
+  @Prop({ required: true, default: [] })
+  trelloInitializedBoards: string[];
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

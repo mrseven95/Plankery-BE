@@ -1,14 +1,14 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { randomBytes } from 'crypto';
+import { getUserId } from '../../../common/helper/utils';
+import { IUserWithoutPassword } from '../../user/interfaces/user.interface';
 import { UserService } from '../../user/services/user.service';
+import { AuthResponseDto } from '../dtos/auth-response.dto';
 import { LoginDto } from '../dtos/login.dto';
 import { RegisterDto } from '../dtos/register.dto';
-import { AuthResponseDto } from '../dtos/auth-response.dto';
-import { IUserWithoutPassword } from '../../user/interfaces/user.interface';
-import { getUserId } from '../../../common/helper/utils';
 import { TrelloAuthPayload } from '../strategies/trello.strategy';
-import { randomBytes } from 'crypto';
 
 export interface JwtPayload {
   email: string;
@@ -38,6 +38,8 @@ export class AuthService {
     const userId = getUserId(user);
     const payload: JwtPayload = { email: user.email, sub: userId };
 
+    const trelloAccessToken = user.trelloAccessToken;
+
     const accessToken = this.jwtService.sign(payload, {
       expiresIn: this.accessTokenExpiresIn,
     });
@@ -55,6 +57,7 @@ export class AuthService {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        trelloAccessToken: trelloAccessToken ?? '',
       },
     };
   }

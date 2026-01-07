@@ -55,7 +55,7 @@ export class UserService {
 
     return this.cacheService.getOrSet(
       cacheKey,
-      () => this.userModel.findOne({ email }).select('-password').exec(),
+      () => this.userModel.findOne({ email }).exec(),
       300, // 5 minutes cache
     );
   }
