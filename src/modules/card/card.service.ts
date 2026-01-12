@@ -26,21 +26,11 @@ export class CardService {
     return this.cardModel.findOneAndUpdate({ trelloCardId }, { progress }, { new: true });
   }
 
-  async createCard({
-    trelloCardId,
-    progress,
-    boardId,
-  }: {
-    progress: number;
-    trelloCardId: string;
-    boardId: string;
-  }): Promise<Card> {
-    const card = await this.cardModel.findOne({ trelloCardId });
-    if (card) {
-      return card;
-    }
-    const newCard = await this.cardModel.create({ trelloCardId, progress, boardId });
-    return newCard;
+  async createCard(cardData: Card): Promise<Card> {
+    const { trelloCardId } = cardData;
+    return this.cardModel
+      .findOneAndUpdate({ trelloCardId }, { $setOnInsert: cardData }, { upsert: true, new: true })
+      .exec() as Promise<Card>;
   }
 
   async getCardsByBoardId(boardId: string): Promise<Card[]> {

@@ -9,23 +9,29 @@ export class Card {
   @Prop({ required: true })
   boardId: string;
 
-  @Prop({ required: true })
-  progress: number;
+  @Prop({ default: 0 })
+  sprint?: number;
 
   @Prop({ default: 0 })
-  sprint: number;
+  estimatedHours?: number;
 
   @Prop({ default: 0 })
-  estimatedHours: number;
-
-  @Prop({ default: 0 })
-  actualProgress: number;
+  planProgress?: number;
 
   @Prop({ type: Date, default: null })
-  actualStartDate: Date | null;
+  planStartDate?: Date | null;
 
   @Prop({ type: Date, default: null })
-  actualEndDate: Date | null;
+  planDueDate?: Date | null;
+
+  @Prop({ type: Date, default: null })
+  actualStartDate?: Date | null;
+
+  @Prop({ type: Date, default: null })
+  actualDueDate?: Date | null;
+
+  @Prop({ default: 0 })
+  actualProgress?: number;
 }
 
 export const CardSchema = SchemaFactory.createForClass(Card);

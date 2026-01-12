@@ -1,4 +1,6 @@
 import { Card } from 'src/modules/card/schemas/card.schema';
+import { ChecklistItem } from 'src/modules/checklists/schemas/checklist-item.schema';
+import { TrelloCheckItem, TrelloChecklist } from 'src/modules/trello/types/trello-card-response.type';
 
 export interface IBoardMember {
   id: string;
@@ -18,7 +20,16 @@ export interface ICardWithMembers {
   idMembers: string[];
   dueComplete: boolean;
   members: IBoardMember[];
+  checklists: IChecklistWithMetadata[];
   metadata: Card | null;
+}
+
+export interface IChecklistWithMetadata extends Omit<TrelloChecklist, 'checkItems'> {
+  checkItems: ICheckItemWithMetadata[];
+}
+
+export interface ICheckItemWithMetadata extends TrelloCheckItem {
+  metadata: ChecklistItem | null;
 }
 
 export interface IListWithCards {
@@ -29,8 +40,7 @@ export interface IListWithCards {
 
 export interface IBoardSchedule {
   id: string;
-  name: string;
-  lists: IListWithCards[];
+  cards: ICardWithMembers[];
 }
 
 export interface ISprintGroup {

@@ -13,6 +13,7 @@ import { TrelloModule } from './modules/trello/trello.module';
 import { ListModule } from './modules/list/list.module';
 import { CardModule } from './modules/card/card.module';
 import { ScheduleModule } from './modules/schedule/schedule.module';
+import { ChecklistsModule } from './modules/checklists/checklists.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { ScheduleModule } from './modules/schedule/schedule.module';
     ListModule,
     CardModule,
     ScheduleModule,
+    ChecklistsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

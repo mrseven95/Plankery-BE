@@ -34,10 +34,10 @@ export class CardController {
     schema: { type: 'object', properties: { trelloCardId: { type: 'string' }, progress: { type: 'number' } } },
   })
   @ApiResponse({ status: 200, description: 'Card created successfully' })
-  createCard(@Body() body: { trelloCardId: string; progress: number; boardId: string }): Promise<Card> {
+  createCard(@Body() body: { trelloCardId: string; planProgress: number; boardId: string }): Promise<Card> {
     return this.cardService.createCard({
       trelloCardId: body.trelloCardId,
-      progress: body.progress,
+      planProgress: body.planProgress,
       boardId: body.boardId,
     });
   }
@@ -61,7 +61,7 @@ export class CardController {
   @ApiParam({ name: 'trelloCardId', description: 'Trello card ID' })
   @ApiBody({ schema: { type: 'object', properties: { progress: { type: 'number' } } } })
   @ApiResponse({ status: 200, description: 'Card updated successfully' })
-  updateCardByTrelloCardId(@Param('trelloCardId') trelloCardId: string, @Body() body: { progress: number }) {
+  updateCardByTrelloCardId(@Param('trelloCardId') trelloCardId: string, @Body() body: Partial<Card>) {
     return this.cardService.updateCardByTrelloCardId(trelloCardId, body);
   }
 }

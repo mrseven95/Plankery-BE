@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nes
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/interfaces/request.interface';
 import { TrelloService } from './trello.service';
+import { TrelloCardResponse } from './types/trello-card-response.type';
 
 @Controller('trello')
 @ApiTags('Trello')
@@ -41,17 +42,17 @@ export class TrelloController {
     });
   }
 
-  @Get('cards')
-  @ApiOperation({ summary: 'Get cards' })
-  @ApiResponse({ status: 200, description: 'Cards retrieved successfully' })
-  getCards(@Request() req: AuthenticatedRequest, @Query('boardId') boardId: string) {
-    return this.trelloService.getCards(boardId, req.user.trelloAccessToken!);
-  }
-
   @Get('lists')
   @ApiOperation({ summary: 'Get lists' })
   @ApiResponse({ status: 200, description: 'Lists retrieved successfully' })
   getLists(@Request() req: AuthenticatedRequest, @Query('boardId') boardId: string) {
     return this.trelloService.getLists(boardId, req.user.trelloAccessToken!);
+  }
+
+  @Get('cards-with-checklists')
+  @ApiOperation({ summary: 'Get cards with checklists' })
+  @ApiResponse({ status: 200, description: 'Cards with checklists retrieved successfully', type: [Object] })
+  getCards(@Request() req: AuthenticatedRequest, @Query('boardId') boardId: string): Promise<TrelloCardResponse[]> {
+    return this.trelloService.getCards(boardId, req.user.trelloAccessToken!);
   }
 }

@@ -2,7 +2,7 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { IBoardNestedData } from './interfaces/board-nested.interface';
+import { TrelloCardResponse } from './types/trello-card-response.type';
 
 @Injectable()
 export class TrelloService {
@@ -40,18 +40,6 @@ export class TrelloService {
     return response.data;
   }
 
-  async getCards(boardId: string, trelloAccessToken: string): Promise<Record<string, unknown>[]> {
-    const response = await firstValueFrom(
-      this.httpService.get<Record<string, unknown>[]>(`https://api.trello.com/1/boards/${boardId}/cards`, {
-        params: {
-          key: this.trelloKey,
-          token: trelloAccessToken,
-        },
-      }),
-    );
-    return response.data;
-  }
-
   async getLists(boardId: string, trelloAccessToken: string): Promise<Record<string, unknown>[]> {
     const response = await firstValueFrom(
       this.httpService.get<Record<string, unknown>[]>(`https://api.trello.com/1/boards/${boardId}/lists`, {
@@ -64,20 +52,29 @@ export class TrelloService {
     return response.data;
   }
 
-  async getTrelloBoardNestedData(boardId: string, trelloAccessToken: string): Promise<IBoardNestedData> {
+  async getChecklists(boardId: string, trelloAccessToken: string): Promise<Record<string, unknown>[]> {
     const response = await firstValueFrom(
-      this.httpService.get<IBoardNestedData>(`https://api.trello.com/1/boards/${boardId}`, {
+      this.httpService.get<Record<string, unknown>[]>(`https://api.trello.com/1/boards/${boardId}/checklists`, {
         params: {
           key: this.trelloKey,
           token: trelloAccessToken,
-          lists: 'all',
-          cards: 'all',
+          checkItems: 'all',
+          checkItem_fields: 'id,name,state,pos',
+        },
+      }),
+    );
+    return response.data;
+  }
+
+  async getCards(boardId: string, trelloAccessToken: string): Promise<TrelloCardResponse[]> {
+    const response = await firstValueFrom(
+      this.httpService.get<TrelloCardResponse[]>(`https://api.trello.com/1/boards/${boardId}/cards`, {
+        params: {
+          key: this.trelloKey,
+          token: trelloAccessToken,
           checklists: 'all',
-          card_fields: 'name,desc,idList,start,due,idMembers,dueComplete,members',
-          list_fields: 'name,id',
-          members: 'all',
-          member_fields: 'id,fullName,initials,username,avatarUrl',
-          fields: 'name,id',
+          fields: 'name,desc,start,due,members,idList,dueComplete',
+          members: true,
         },
       }),
     );

@@ -1,30 +1,24 @@
-import { HttpService } from '@nestjs/axios';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { TrelloService } from '../trello/trello.service';
 import { CardService } from '../card/card.service';
-import { ListService } from '../list/list.service';
+import { ChecklistsService } from '../checklists/checklists.service';
+import { TrelloService } from '../trello/trello.service';
 import { UserService } from '../user/services/user.service';
+import { TrelloCardResponse, TrelloCheckItem, TrelloChecklist } from '../trello/types/trello-card-response.type';
 
 @Injectable()
 export class OnboardingService {
   constructor(
-    private readonly httpService: HttpService,
-    private readonly configService: ConfigService,
     private readonly trelloService: TrelloService,
     private readonly cardService: CardService,
-    private readonly listService: ListService,
     private readonly userService: UserService,
+    private readonly checklistsService: ChecklistsService,
   ) {}
 
-  async initProgressForTrelloCards(boardId: string, trelloAccessToken: string) {
-    const cards = await this.trelloService.getCards(boardId, trelloAccessToken);
-
+  async initMetadataForTrelloCards(boardId: string, trelloCards: TrelloCardResponse[]) {
     const createdCards = await Promise.all(
-      cards.map(card =>
+      trelloCards.map(card =>
         this.cardService.createCard({
           trelloCardId: card.id as string,
-          progress: 0,
           boardId,
         }),
       ),
@@ -33,19 +27,18 @@ export class OnboardingService {
     return createdCards;
   }
 
-  async initProgressForTrelloLists(boardId: string, trelloAccessToken: string) {
-    const lists = await this.trelloService.getLists(boardId, trelloAccessToken);
-    const createdLists = await Promise.all(
-      lists.map(list =>
-        this.listService.createList({
-          trelloListId: list.id as string,
-          startDate: new Date(),
-          dueDate: new Date(),
+  async initMetadataForChecklistItems(boardId: string, trelloChecklistItems: TrelloCheckItem[]) {
+    const createdChecklistItems = await Promise.all(
+      trelloChecklistItems.map(checkItem =>
+        this.checklistsService.createChecklistItem({
+          idChecklist: checkItem.idChecklist,
           boardId,
+          trelloChecklistItemId: checkItem.id,
         }),
       ),
     );
-    return createdLists;
+
+    return createdChecklistItems;
   }
 
   async initialAppData({
@@ -62,9 +55,12 @@ export class OnboardingService {
       throw new NotFoundException('User not found');
     }
 
-    const [initCards, initLists] = await Promise.all([
-      this.initProgressForTrelloCards(boardId, trelloAccessToken),
-      this.initProgressForTrelloLists(boardId, trelloAccessToken),
+    const cards = await this.trelloService.getCards(boardId, trelloAccessToken);
+    const cardCheckItems = cards.flatMap(card => card.checklists.flatMap(checklist => checklist.checkItems));
+
+    const [initCards, initChecklistItems] = await Promise.all([
+      this.initMetadataForTrelloCards(boardId, cards),
+      this.initMetadataForChecklistItems(boardId, cardCheckItems),
     ]);
 
     if (!user.trelloInitializedBoards.includes(boardId)) {
@@ -74,7 +70,7 @@ export class OnboardingService {
 
     return {
       cards: initCards,
-      lists: initLists,
+      checklistItems: initChecklistItems,
     };
   }
 }
